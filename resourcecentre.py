@@ -14,9 +14,27 @@ l = [
 ]
 
 
+def count_available(items):
+    count = 0
+    for item in items:
+        if item[2] == "Yes":
+            count = count + 1
+    return count
+
+
+def read_int(prompt):
+    # keeps asking until the user types a whole number
+    while True:
+        value = input(prompt)
+        try:
+            return int(value)
+        except ValueError:
+            print("Please enter a number.")
+
+
 def menu():
     x = -1
-    # valid choices are 0 to 4 (0 = Quit)
+    # valid choices are 0 to 5 (0 = Quit)
     while not 0 <= x <= 5:
         print("\n==============================================")
         print("RESOURCE CENTRE SYSTEM:")
@@ -24,8 +42,9 @@ def menu():
         print("2. Display available items")
         print("3. Loan item")
         print("4. Return item")
+        print("5. Show how many items are available")
         print("0. Quit")
-        x = int(input("Enter your choice >"))
+        x = read_int("Enter your choice >")
         if not 0 <= x <= 5:
             print("Invalid choice, please enter again.\n")
     return x
@@ -43,7 +62,7 @@ def go():
             print("\nItem types:")
             print("1. Digital Camera")
             print("2. Laptop")
-            t = int(input("Enter option to select item type >"))
+            t = read_int("Enter option to select item type >")
             if t == 1:
                 tag = input("Enter asset tag >")
                 desc = input("Enter description >")
@@ -77,31 +96,37 @@ def go():
             print("\nItem types:")
             print("1. Digital Camera")
             print("2. Laptop")
-            t = int(input("Enter option to select item type >"))
+            t = read_int("Enter option to select item type >")
             if t == 1:
                 for i in c:
                     if i[2] == "Yes":
                         print(i[0], i[1])
                 tag = input("Enter asset tag >")
                 d = input("Enter due date >")
+                found = False
                 for i in c:
-                    if i[0] == tag:
-                        if i[2] == "Yes":
-                            i[2] = "No"
-                            i[3] = d
-                            print("Camera", tag, "loaned out.")
+                    if i[0] == tag and i[2] == "Yes":
+                        i[2] = "No"
+                        i[3] = d
+                        found = True
+                        print("Camera", tag, "loaned out.")
+                if not found:
+                    print("Invalid asset tag or camera not available.")
             elif t == 2:
                 for i in l:
                     if i[2] == "Yes":
                         print(i[0], i[1])
                 tag = input("Enter asset tag >")
                 d = input("Enter due date >")
+                found = False
                 for i in l:
-                    if i[0] == tag:
-                        if i[2] == "Yes":
-                            i[2] = "No"
-                            i[3] = d
-                            print("Laptop", tag, "loaned out.")
+                    if i[0] == tag and i[2] == "Yes":
+                        i[2] = "No"
+                        i[3] = d
+                        found = True
+                        print("Laptop", tag, "loaned out.")
+                if not found:
+                    print("Invalid asset tag or laptop not available.")
             else:
                 print("Invalid item type.")
 
@@ -113,23 +138,42 @@ def go():
             print("\nItem types:")
             print("1. Digital Camera")
             print("2. Laptop")
-            t = int(input("Enter option to select item type >"))
+            t = read_int("Enter option to select item type >")
             if t == 1:
                 tag = input("Enter asset tag >")
+                found = False
                 for i in c:
-                    if i[0] == tag:
+                    if i[0] == tag and i[2] == "No":
                         i[2] = "Yes"
                         i[3] = ""
+                        found = True
                         print("Camera", tag, "returned.")
+                if not found:
+                    print("Invalid asset tag or camera not on loan.")
             elif t == 2:
                 tag = input("Enter asset tag >")
+                found = False
                 for i in l:
-                    if i[0] == tag:
+                    if i[0] == tag and i[2] == "No":
                         i[2] = "Yes"
                         i[3] = ""
+                        found = True
                         print("Laptop", tag, "returned.")
+                if not found:
+                    print("Invalid asset tag or laptop not on loan.")
             else:
                 print("Invalid item type.")
+
+        elif x == 5:
+            print("")
+            print("==============================================")
+            print("Items available")
+            print("==============================================")
+            cams = count_available(c)
+            laps = count_available(l)
+            print("Digital cameras available:", cams)
+            print("Laptops available:", laps)
+            print("Total available:", cams + laps)
 
         else:
             print("Invalid choice.")
@@ -143,4 +187,4 @@ def tag_unused():
     return "___never___"
 
 
-go()
+go() 
